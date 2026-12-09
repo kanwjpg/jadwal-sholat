@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waktu Sholat: jadwal sholat tanpa iklan</title>
+<meta name="description" content="Jadwal sholat untuk kota-kota di Indonesia. Dihitung langsung di browser: tanpa iklan, tanpa akun, tanpa server, tetap jalan saat offline.">
+<meta property="og:title" content="Waktu Sholat: jadwal sholat tanpa iklan">
+<meta property="og:description" content="Dihitung langsung di browser. Tanpa iklan, tanpa akun, bisa offline.">
+<meta name="theme-color" content="#f6f1e7">
+<style>
+/* Hallmark · genre: editorial · theme: custom (warm paper, ink, brass accent) · icons: inline Lucide paths
+ * pre-emit critique: P5 H4 E4 S5 R5 V5 */
+:root{
+  --c-paper:#f6f1e7; --c-paper-2:#ede5d4; --c-ink:#1d1a16; --c-muted:#6b6356; --c-line:#d9cfbb;
+  --c-accent:#8a5a14; --c-accent-soft:#f0dfbf; --c-now:#1d1a16; --c-now-ink:#f6f1e7;
+  --font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:40px; --s-7:64px;
+  --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-lg:22px; --fs-xl:36px; --fs-hero:clamp(56px,14vw,128px);
+  --r:10px;
+  --focus:0 0 0 3px color-mix(in srgb,var(--c-accent) 50%,transparent);
+}
+@media(prefers-color-scheme:dark){:root{
+  --c-paper:#15130f; --c-paper-2:#1f1c16; --c-ink:#efe8da; --c-muted:#a69c8a;
+  --c-line:#363026; --c-accent:#e0a84a; --c-accent-soft:#3a2d17; --c-now:#efe8da; --c-now-ink:#15130f;
+}}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--c-paper);color:var(--c-ink);font:var(--fs-md)/1.55 var(--font-body)}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r)}
+a{color:var(--c-accent)}
+.wrap{max-width:760px;margin:0 auto;padding:var(--s-6) var(--s-4) var(--s-7)}
+.top{display:flex;flex-wrap:wrap;gap:var(--s-3);justify-content:space-between;align-items:center;border-bottom:1px solid var(--c-line);padding-bottom:var(--s-4)}
+.brand{font:600 var(--fs-sm)/1 var(--font-body);letter-spacing:.12em;text-transform:uppercase}
+.picker{display:flex;gap:var(--s-2);flex-wrap:wrap}
+select,button{font:inherit;font-size:var(--fs-sm);color:var(--c-ink);background:var(--c-paper-2);border:1px solid var(--c-line);border-radius:var(--r);padding:var(--s-2) var(--s-3);cursor:pointer;white-space:nowrap}
+button{display:inline-flex;align-items:center;gap:var(--s-2)}
+button svg{width:16px;height:16px}
+button:hover,select:hover{border-color:var(--c-accent)}
+.hero{padding:var(--s-6) 0 var(--s-5)}
+.label{font:var(--fs-sm)/1.4 var(--font-body);color:var(--c-muted);margin:0}
+.label b{color:var(--c-ink)}
+.count{font:400 var(--fs-hero)/1 var(--font-display);letter-spacing:-.03em;margin:var(--s-2) 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.date{color:var(--c-muted);font-size:var(--fs-sm)}
+.track{height:4px;background:var(--c-paper-2);border-radius:2px;margin-top:var(--s-4);overflow:hidden}
+.track i{display:block;height:100%;background:var(--c-accent);width:0;transition:width .6s}
+ol.times{list-style:none;margin:var(--s-5) 0 0;padding:0;border-top:1px solid var(--c-line)}
+ol.times li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:var(--s-4) var(--s-3);border-bottom:1px solid var(--c-line)}
+ol.times .n{font:var(--fs-lg)/1.2 var(--font-display)}
+ol.times .n small{display:block;font:var(--fs-xs)/1.4 var(--font-body);color:var(--c-muted);margin-top:2px}
+ol.times .t{font:500 var(--fs-lg)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+ol.times li.past{color:var(--c-muted)}
+ol.times li.next{background:var(--c-now);color:var(--c-now-ink);border-radius:var(--r);border-bottom-color:transparent}
+ol.times li.next small{color:inherit;opacity:.7}
+ol.times li.minor .n{font-size:var(--fs-md)}
+ol.times li.minor .t{font-size:var(--fs-md)}
+.note{margin-top:var(--s-6);font-size:var(--fs-sm);color:var(--c-muted);border-left:2px solid var(--c-accent);padding-left:var(--s-4)}
+.note p{margin:0 0 var(--s-2)}
+.toast{position:fixed;left:50%;bottom:var(--s-5);transform:translateX(-50%);background:var(--c-ink);color:var(--c-paper);padding:var(--s-2) var(--s-4);border-radius:var(--r);font-size:var(--fs-sm);opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{margin-top:var(--s-5);font-size:var(--fs-sm);color:var(--c-muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand">Waktu Sholat</span>
+    <div class="picker">
+      <label for="city" class="label" style="position:absolute;left:-9999px">Pilih kota</label>
+      <select id="city"></select>
+      <button type="button" id="geo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Lokasiku</button>
+      <button type="button" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Bagikan</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-live="polite">
+    <p class="label" id="nextLabel">Menghitung…</p>
+    <p class="count" id="count">--:--:--</p>
+    <p class="date" id="date"></p>
+    <div class="track" aria-hidden="true"><i id="bar"></i></div>
+  </section>
+
+  <ol class="times" id="times"></ol>
+
+  <div class="note">
+    <p>Dihitung langsung di perangkatmu dengan rumus astronomi: Subuh 20°, Isya 18°, Ashar mazhab Syafi'i, plus ihtiyath 2 menit. Kriteria ini mengikuti yang umum dipakai di Indonesia.</p>
+    <p>Bisa berbeda 1–2 menit dari jadwal resmi daerahmu. Untuk keperluan ibadah, tetap cocokkan dengan masjid setempat.</p>
+  </div>
+  <footer>Tanpa iklan, tanpa pelacak, tanpa server. Dibuat oleh <a href="https://github.com/kanwjpg">@kanwjpg</a> · <a href="https://github.com/kanwjpg/jadwal-sholat">kode sumber</a></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// name, lat, lng, utc offset
+const CITIES = [
+  ["Banda Aceh",5.5483,95.3238,7],["Medan",3.5952,98.6722,7],["Padang",-0.9471,100.4172,7],["Pekanbaru",0.5071,101.4478,7],
+  ["Palembang",-2.9761,104.7754,7],["Bandar Lampung",-5.3971,105.2668,7],["Jakarta",-6.2088,106.8456,7],["Bogor",-6.5971,106.806,7],
+  ["Depok",-6.4025,106.7942,7],["Tangerang",-6.1783,106.6319,7],["Bekasi",-6.2383,106.9756,7],["Bandung",-6.9175,107.6191,7],
+  ["Semarang",-6.9667,110.4167,7],["Yogyakarta",-7.7956,110.3695,7],["Solo",-7.5755,110.8243,7],["Surabaya",-7.2575,112.7521,7],
+  ["Malang",-7.9666,112.6326,7],["Pontianak",-0.0263,109.3425,7],["Palangka Raya",-2.2161,113.9135,7],
+  ["Denpasar",-8.6705,115.2126,8],["Mataram",-8.5833,116.1167,8],["Kupang",-10.1772,123.607,8],["Banjarmasin",-3.3186,114.5944,8],
+  ["Balikpapan",-1.2379,116.8529,8],["Samarinda",-0.5022,117.1536,8],["Makassar",-5.1477,119.4327,8],["Kendari",-3.9985,122.513,8],
+  ["Palu",-0.8917,119.8707,8],["Manado",1.4748,124.8421,8],["Gorontalo",0.5435,123.0568,8],
+  ["Ambon",-3.6954,128.1814,9],["Ternate",0.7893,127.3772,9],["Sorong",-0.8762,131.2558,9],["Jayapura",-2.5337,140.7181,9],
+];
+const NAMES = [
+  ["imsak","Imsak","10 menit sebelum Subuh",true],["fajr","Subuh","",false],["sunrise","Terbit","Batas akhir Subuh",true],
+  ["dhuhr","Dzuhur","",false],["asr","Ashar","",false],["maghrib","Maghrib","",false],["isha","Isya","",false],
+];
+const $ = id => document.getElementById(id);
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+const fix = (a,b) => { a = a - b*Math.floor(a/b); return a < 0 ? a + b : a; };
+
+// --- astronomy (standard low-precision solar position) ---
+function julian(y,m,d){ if (m<=2){y--;m+=12;} const A=Math.floor(y/100), B=2-A+Math.floor(A/4); return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
+function sun(jd){
+  const D = jd - 2451545.0, g = fix(357.529+0.98560028*D,360), q = fix(280.459+0.98564736*D,360);
+  const L = fix(q+1.915*Math.sin(rad(g))+0.020*Math.sin(rad(2*g)),360), e = 23.439-0.00000036*D;
+  const RA = fix(deg(Math.atan2(Math.cos(rad(e))*Math.sin(rad(L)),Math.cos(rad(L))))/15,24);
+  return {decl:deg(Math.asin(Math.sin(rad(e))*Math.sin(rad(L)))), eqt:q/15 - RA};
+}
+function prayerTimes(date, lat, lng, tz){
+  const jd = julian(date.y,date.m,date.d) - lng/(15*24);
+  const noon = t => fix(12 - sun(jd+t).eqt, 24);
+  const angleTime = (angle,t,ccw) => {
+    const s = sun(jd+t), n = noon(t);
+    const x = (-Math.sin(rad(angle)) - Math.sin(rad(s.decl))*Math.sin(rad(lat))) / (Math.cos(rad(s.decl))*Math.cos(rad(lat)));
+    const T = deg(Math.acos(Math.max(-1,Math.min(1,x))))/15;
+    return n + (ccw ? -T : T);
+  };
+  const asrTime = (factor,t) => { const d = sun(jd+t).decl; const a = -deg(Math.atan(1/(factor+Math.tan(rad(Math.abs(lat-d)))))); return angleTime(a,t); };
+  // two passes for accuracy
+  let t = {fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for (let i=0;i<2;i++){
+    const p = k => t[k]/24;
+    t = {fajr:angleTime(20,p("fajr"),true), sunrise:angleTime(0.833,p("sunrise"),true), dhuhr:noon(p("dhuhr")),
+         asr:asrTime(1,p("asr")), maghrib:angleTime(0.833,p("maghrib")), isha:angleTime(18,p("isha"))};
+  }
+  const adj = h => h + tz - lng/15;
+  const ihtiyath = 2/60;
+  const out = {};
+  for (const k in t) out[k] = adj(t[k]) + (k==="sunrise" ? -ihtiyath : ihtiyath);
+  out.imsak = out.fajr - 10/60;
+  return out; // hours (float) in local time of tz
+}
+
+// --- state ---
+let place = loadPlace();
+function loadPlace(){
+  const q = new URLSearchParams(location.search).get("kota");
+  const fromUrl = q && CITIES.find(c => c[0].toLowerCase() === q.toLowerCase());
+  if (fromUrl) return {name:fromUrl[0],lat:fromUrl[1],lng:fromUrl[2],tz:fromUrl[3]};
+  try { const s = JSON.parse(localStorage.getItem("ws-place")); if (s && s.name) return s; } catch(e){}
+  return {name:"Jakarta",lat:-6.2088,lng:106.8456,tz:7};
+}
+function savePlace(){ try { localStorage.setItem("ws-place", JSON.stringify(place)); } catch(e){} }
+
+const sel = $("city");
+CITIES.forEach(c => sel.add(new Option(c[0] + " (" + ({7:"WIB",8:"WITA",9:"WIT"})[c[3]] + ")", c[0])));
+function syncSelect(){
+  if (!CITIES.some(c=>c[0]===place.name)) { if (!sel.querySelector("[data-custom]")) { const o=new Option(place.name,place.name); o.dataset.custom=1; sel.add(o,0);} else { const o=sel.querySelector("[data-custom]"); o.text=o.value=place.name; } }
+  sel.value = place.name;
+}
+sel.addEventListener("change", () => {
+  const c = CITIES.find(c=>c[0]===sel.value); if (!c) return;
+  place = {name:c[0],lat:c[1],lng:c[2],tz:c[3]}; savePlace(); render(true);
+});
+
+$("geo").addEventListener("click", () => {
+  if (!navigator.geolocation) return toast("Browser ini tidak mendukung lokasi.");
+  toast("Meminta izin lokasi…");
+  navigator.geolocation.getCurrentPosition(p => {
+    place = {name:"Lokasiku",lat:+p.coords.latitude.toFixed(4),lng:+p.coords.longitude.toFixed(4),tz:-new Date().getTimezoneOffset()/60};
+    savePlace(); render(true); toast("Jadwal disesuaikan dengan lokasimu.");
+  }, () => toast("Izin lokasi ditolak. Pilih kota dari daftar."), {timeout:10000});
+});
+
+$("share").addEventListener("click", async () => {
+  const url = location.origin + location.pathname + (CITIES.some(c=>c[0]===place.name) ? "?kota=" + encodeURIComponent(place.name) : "");
+  const text = "Jadwal sholat " + place.name + " hari ini, tanpa iklan:";
+  if (navigator.share) { try { await navigator.share({title:"Waktu Sholat", text, url}); } catch(e){} }
+  else { await navigator.clipboard.writeText(text + " " + url); toast("Tautan disalin."); }
+});
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),2600); }
+
+// time "now" in the place's timezone, as fields
+function nowAt(tz){ const d = new Date(Date.now() + tz*3600e3); return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600, date:d}; }
+const hhmm = h => { const m = Math.round(h*60); return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); };
+
+let lastKey = "";
+function render(force){
+  const now = nowAt(place.tz);
+  const today = prayerTimes(now, place.lat, place.lng, place.tz);
+  const order = NAMES.map(n=>n[0]).filter(k=>k!=="imsak"&&k!=="sunrise");
+  let nextKey = order.find(k => today[k] > now.h), nextAt, prevAt;
+  if (nextKey){ nextAt = today[nextKey]; const i = order.indexOf(nextKey); prevAt = i ? today[order[i-1]] : today.isha - 24; }
+  else {
+    const tm = new Date(now.date.getTime()+864e5);
+    const tom = prayerTimes({y:tm.getUTCFullYear(),m:tm.getUTCMonth()+1,d:tm.getUTCDate()}, place.lat, place.lng, place.tz);
+    nextKey = "fajr"; nextAt = tom.fajr + 24; prevAt = today.isha;
+  }
+  const left = Math.max(0, (nextAt - now.h)*3600);
+  const H = Math.floor(left/3600), M = Math.floor(left%3600/60), S = Math.floor(left%60);
+  $("count").textContent = [H,M,S].map(v=>String(v).padStart(2,"0")).join(":");
+  const nm = NAMES.find(n=>n[0]===nextKey)[1];
+  $("nextLabel").innerHTML = "Menuju <b>" + nm + "</b> di " + place.name + " · pukul " + hhmm(nextAt);
+  $("bar").style.width = Math.min(100, (now.h - prevAt)/(nextAt - prevAt)*100) + "%";
+  document.title = nm + " " + [H,M,S].map(v=>String(v).padStart(2,"0")).join(":") + " · Waktu Sholat";
+
+  const key = place.name + now.d + nextKey;
+  if (key === lastKey && !force) return;
+  lastKey = key; syncSelect();
+  $("date").textContent = now.date.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
+    + " · " + new Intl.DateTimeFormat("id-ID-u-ca-islamic",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(now.date);
+  $("times").innerHTML = NAMES.map(([k,n,sub,minor]) => {
+    const cls = [minor?"minor":"", k===nextKey && nextAt<24 ? "next" : (today[k] <= now.h ? "past" : "")].join(" ");
+    return '<li class="'+cls+'"><span class="n">'+n+(sub?'<small>'+sub+'</small>':'')+'</span><span class="t">'+hhmm(today[k])+'</span></li>';
+  }).join("");
+}
+render(true);
+setInterval(render, 1000);
+</script>
+</body>
+</html>
