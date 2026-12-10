@@ -9,8 +9,9 @@
 <meta property="og:description" content="Dihitung langsung di browser. Tanpa iklan, tanpa akun, bisa offline.">
 <meta name="theme-color" content="#f6f1e7">
 <style>
-/* Hallmark · genre: editorial · theme: custom (warm paper, ink, brass accent) · icons: inline Lucide paths
- * pre-emit critique: P5 H4 E4 S5 R5 V5 */
+/* Hallmark · macrostructure: Stat-Led · genre: editorial · theme: custom (warm paper, ink, brass accent)
+ * tone: austere · anchor hue: brass 70 · icons: inline Lucide paths · light + dark
+ * pre-emit critique: P5 H5 E5 S5 R5 V5 */
 :root{
   --c-paper:#f6f1e7; --c-paper-2:#ede5d4; --c-ink:#1d1a16; --c-muted:#6b6356; --c-line:#d9cfbb;
   --c-accent:#8a5a14; --c-accent-soft:#f0dfbf; --c-now:#1d1a16; --c-now-ink:#f6f1e7;
@@ -20,6 +21,7 @@
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:40px; --s-7:64px;
   --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-lg:22px; --fs-xl:36px; --fs-hero:clamp(56px,14vw,128px);
   --r:10px;
+  --icon:16px;
   --focus:0 0 0 3px color-mix(in srgb,var(--c-accent) 50%,transparent);
 }
 @media(prefers-color-scheme:dark){:root{
@@ -37,7 +39,9 @@ a{color:var(--c-accent)}
 .picker{display:flex;gap:var(--s-2);flex-wrap:wrap}
 select,button{font:inherit;font-size:var(--fs-sm);color:var(--c-ink);background:var(--c-paper-2);border:1px solid var(--c-line);border-radius:var(--r);padding:var(--s-2) var(--s-3);cursor:pointer;white-space:nowrap}
 button{display:inline-flex;align-items:center;gap:var(--s-2)}
-button svg{width:16px;height:16px}
+button svg{width:var(--icon);height:var(--icon)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.date span{display:block}
 button:hover,select:hover{border-color:var(--c-accent)}
 .hero{padding:var(--s-6) 0 var(--s-5)}
 .label{font:var(--fs-sm)/1.4 var(--font-body);color:var(--c-muted);margin:0}
@@ -68,7 +72,7 @@ footer{margin-top:var(--s-5);font-size:var(--fs-sm);color:var(--c-muted)}
   <div class="top">
     <span class="brand">Waktu Sholat</span>
     <div class="picker">
-      <label for="city" class="label" style="position:absolute;left:-9999px">Pilih kota</label>
+      <label for="city" class="sr-only">Pilih kota</label>
       <select id="city"></select>
       <button type="button" id="geo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Lokasiku</button>
       <button type="button" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>Bagikan</button>
@@ -213,8 +217,8 @@ function render(force){
   const key = place.name + now.d + nextKey;
   if (key === lastKey && !force) return;
   lastKey = key; syncSelect();
-  $("date").textContent = now.date.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
-    + " · " + new Intl.DateTimeFormat("id-ID-u-ca-islamic",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(now.date);
+  $("date").innerHTML = "<span>" + now.date.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})
+    + "</span><span>" + new Intl.DateTimeFormat("id-ID-u-ca-islamic",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(now.date) + "</span>";
   $("times").innerHTML = NAMES.map(([k,n,sub,minor]) => {
     const cls = [minor?"minor":"", k===nextKey && nextAt<24 ? "next" : (today[k] <= now.h ? "past" : "")].join(" ");
     return '<li class="'+cls+'"><span class="n">'+n+(sub?'<small>'+sub+'</small>':'')+'</span><span class="t">'+hhmm(today[k])+'</span></li>';
